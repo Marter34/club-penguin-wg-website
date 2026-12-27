@@ -1,6 +1,6 @@
 // CP Wargrounds: connects the website to the bot API.
 // Paste your Render link between the quotes, for example "https://your-bot.onrender.com"
-const API_LINK = "";
+const API_LINK = "https://cpa-bot-t9fx.onrender.com";
 
 // Removes any spaces or slash at the end so page addresses join correctly.
 const API_BASE = API_LINK.trim().replace(/\/+$/, "");
