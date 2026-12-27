@@ -275,6 +275,8 @@
     const detailContent = document.getElementById("detailContent");
 
     document.getElementById("detailClose").addEventListener("click", () => dialog.close());
+    // Closing a post takes it back out of the address.
+    dialog.addEventListener("close", () => history.replaceState(null, "", postUrl("")));
     // Clicking the dark area outside the box also closes it.
     dialog.addEventListener("click", event => {
       if (event.target === dialog) dialog.close();
@@ -350,8 +352,41 @@
         tags: normalizeTags(pick(item, ["tags", "tag_list", "labels"], [])),
         tldr: String(pick(item, ["tldr", "tl_dr", "TLDR"], "")).trim().slice(0, 300),
         rawDate: rawDate,
-        date: formatDate(rawDate)
+        date: formatDate(rawDate),
+        id: String(pick(item, ["id", "news_id", "post_id", "_id"], ""))
       };
+    }
+
+    // ---------- One link per post ----------
+    function slugify(text) {
+      return String(text).toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, "-")
+        .slice(0, 80)
+        .replace(/^-+|-+$/g, "");
+    }
+
+    // Uses the bot's post ID if it sends one, otherwise the title and date.
+    function postKey(article) {
+      if (article.id) return slugify(article.id);
+      const day = article.rawDate ? String(article.rawDate).slice(0, 10) : "";
+      return slugify(article.title + " " + day) || "post";
+    }
+
+    function postUrl(key) {
+      const url = new URL(window.location.href);
+      if (key) url.searchParams.set("post", key);
+      else url.searchParams.delete("post");
+      url.hash = "";
+      return url.href;
+    }
+
+    // Opens the post named in the address, if it has loaded.
+    function openFromLink() {
+      const key = new URLSearchParams(window.location.search).get("post");
+      if (!key || dialog.open) return true;
+      const article = currentArticles.find(a => postKey(a) === key);
+      if (article) openArticle(article);
+      return Boolean(article);
     }
 
     // ---------- Discord markdown ----------
@@ -510,7 +545,18 @@
         tagRow.appendChild(chip);
       });
 
-      detailContent.append(category, title, meta);
+      const link = postUrl(postKey(article));
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "tag-chip";
+      copy.textContent = "Copy link";
+      copy.addEventListener("click", () => {
+        const failed = () => window.prompt("Copy this link:", link);
+        if (!navigator.clipboard) return failed();
+        navigator.clipboard.writeText(link).then(() => { copy.textContent = "Link copied!"; }, failed);
+      });
+
+      detailContent.append(category, title, meta, copy);
 
       if (article.tldr) {
         const box = document.createElement("div");
@@ -528,6 +574,7 @@
       }
       if (article.tags.length) detailContent.appendChild(tagRow);
       detailContent.appendChild(body);
+      history.replaceState(null, "", link);
       dialog.showModal();
     }
 
@@ -643,6 +690,7 @@
 
     // Show samples first so the page is never empty.
     render(sampleArticles);
+    openFromLink();
 
     // When the bot API responds, replace the samples with live news (newest first).
     window.addEventListener("cpw:news", event => {
@@ -658,6 +706,10 @@
 
       if (status) {
         status.textContent = "Live news from the Wargrounds bot. Updates automatically every minute.";
+      }
+
+      if (!openFromLink() && status) {
+        status.textContent = "That post could not be found. It may have been removed. Here is the latest news.";
       }
     });
   </script>
