@@ -1,5 +1,6 @@
 /* The switch button */
-#themeToggle { display: block; margin: 8px auto 0; padding: 8px 16px; background: #ffd21f; color: #111; border: 2px solid #ffd21f; border-radius: 0; font: 700 15px "Source Sans 3", sans-serif; cursor: pointer; }
+.extra { position: relative; display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 8px 60px; }
+#themeToggle { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; padding: 0; background: #ffd21f; color: #111; border: 2px solid #ffd21f; border-radius: 50%; cursor: pointer; }
 
 /* Dark mode: night edition of the newspaper */
 html[data-dark] { color-scheme: dark; --bg: #15130c; --panel: #222015; --panel2: #2b281a; --card: #222015; --border: #a88c1c; --text: #f6efd0; --muted: #c9c09a; --green: #76e6a1; --red: #ff8585; --gold: #ffd479; --accent: #ffd21f; --accent-2: #ffd21f; }
