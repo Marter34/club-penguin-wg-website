@@ -1,0 +1,38 @@
+/* Old-time newspaper theme shared by every page except the homepage */
+@import url("https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rye&family=Source+Sans+3:wght@400;700&display=swap");
+:root { --bg: #fff3b8; --panel: #fff; --panel2: #fffbe3; --card: #fff; --border: #111; --blue: #ffd21f; --text: #111; --muted: #4a4431; --green: #176b3a; --red: #a3211b; --gold: #7a5200; --accent: #111; --accent-2: #111; }
+html body { margin: 0; color: #111; font-family: "Source Sans 3", sans-serif; background: #fff3b8 radial-gradient(#f2d75c 1.2px, transparent 1.3px); background-size: 9px 9px; }
+a, footer a, .army a, .discord-link, .body-text a { color: #111; }
+.extra { background: #111; color: #ffd21f; text-align: center; padding: 10px 16px; font-family: Rye, serif; }
+body > header { max-width: 1120px; margin: 24px auto; width: calc(100% - 48px); background: #111; color: #ffd21f; border: 0; box-shadow: 8px 8px 0 #ffd21f; text-align: center; padding: 20px 4px 4px; }
+body > header h1 { font: 400 clamp(30px, 6vw, 48px)/1.2 Rye, serif; color: #ffd21f; margin: 0 8px 8px; }
+body > header p, body > header .eyebrow { color: #ffd21f; margin-left: auto; margin-right: auto; }
+body > header .motto { font-family: "Alfa Slab One", serif; font-size: 18px; }
+body > header nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; background: #ffd21f; padding: 0 8px; margin-top: 14px; font-weight: 700; }
+body > header nav a, body > header nav a:hover { color: #111; padding: 10px 0; margin: 0; }
+h2, h3 { font-family: "Alfa Slab One", serif; font-weight: 400; }
+.intro h2, .rule-section h2, .event h3, .article h3, dialog.news-detail h2, .body-text .md-h1, .body-text .md-h2, .body-text .md-h3, .hiring h2 { color: #111; }
+.intro, .event, .article, .rule-section, .army, .card, .panel, .stat, .state-card { background: #fff; color: #111; border: 3px solid #111; border-radius: 0; box-shadow: 6px 6px 0 #ffd21f; }
+.army { border-top: 8px solid var(--army-color, #ffd21f); }
+.muted, .meta, .detail, .leaders, .position, #status, footer, .news-card .tldr-line, .news-card .tldr-line strong, .news-card .hint, .tldr-box .tldr-title, .body-text .md-sub, .region-subtitle, .region-footer, .username, .fun, .fun strong, .hiring p { color: #4a4431; }
+input, select { background: #fff; color: #111; border: 3px solid #111; border-radius: 0; }
+button, .btn, .btn:hover, .btn.secondary, .btn.secondary:hover, dialog.news-detail .close-btn { background: #ffd21f; color: #111; border: 3px solid #111; border-radius: 0; font-weight: 700; }
+.news-card, .news-card:hover, .news-card:focus-visible { background: #fff; color: #111; border: 3px solid #111; }
+.news-card:hover, .news-card:focus-visible { background: #fffbe3; }
+.tag, .label, .tag-chip, button.tag-chip, .pill, .pill.claimed, .role { background: #fff3b8; color: #111; border: 1px solid #111; }
+.tag-chip.active, .role { background: #ffd21f; }
+.pill.free, .pill.complete { background: #d8f3df; color: #124f2b; }
+.pill.incomplete { background: #ffe6b0; color: #5c3d00; }
+.notice, .notice.warning, .tldr-box, .body-text blockquote { background: #fffbe3; color: #111; border-color: #111; }
+.error { color: #a3211b; }
+dialog.news-detail { background: #fff; color: #111; border: 4px solid #111; border-radius: 0; }
+.body-text code, .body-text pre { background: #fffbe3; border-color: #111; }
+.body-text pre code { background: none; }
+.body-text .mention, .body-text .spoiler.revealed { background: #ffe566; color: #111; }
+.world-map { background: #ffe566; border: 4px solid #111; border-radius: 0; box-shadow: 8px 8px 0 #111; }
+.world-map::before { background-image: linear-gradient(#11111122 1px, transparent 1px), linear-gradient(90deg, #11111122 1px, transparent 1px); }
+.map-decoration { color: #4a4431; }
+.region { background: #fffdf0; border: 3px solid #111; border-radius: 0; }
+.region.complete { border-color: #176b3a; }
+.avatar { background: #fff3b8; color: #111; border-color: #111; }
+body > footer { border-top: 6px double #111; max-width: 1120px; margin: 40px auto 0; padding: 16px 24px 32px; text-align: center; }
