@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telegraph Office | Club Penguin Wargrounds</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    * { box-sizing: border-box; }
+    main { max-width: 1120px; margin: auto; padding: 0 24px; display: flex; flex-wrap: wrap; gap: 20px; }
+    .rooms { flex: 1 1 180px; display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; }
+    .rooms button { flex: 1 1 140px; min-height: 44px; }
+    .rooms button[aria-pressed="false"] { background: transparent; color: inherit; }
+    .wire { flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+    #messages { height: 45vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px 8px 8px 2px; }
+    .telegram { border: 3px solid currentColor; padding: 10px 14px; font-family: monospace; overflow-wrap: anywhere; flex: none; }
+    .telegram p { margin: 4px 0 0; white-space: pre-wrap; }
+    .telegram button { font: inherit; padding: 2px 8px; margin-top: 6px; }
+    #sendForm { display: flex; gap: 10px; }
+    #text { flex: 1; min-width: 0; padding: 10px 14px; font: inherit; }
+    button { cursor: pointer; font: inherit; padding: 8px 18px; }
+    #signIn { display: inline-block; text-align: center; background: #ffd21f; color: #111 !important; border: 3px solid #111; padding: 12px; font-weight: 700; }
+    [hidden] { display: none !important; }
+  </style>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="dark.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="extra">Extra! Extra! Read all about the Wargrounds</div>
+  <header>
+    <h1>The Telegraph Office</h1>
+    <p>Pick a wire and send your message.</p>
+    <p class="motto">Home of The New Penguin Times</p>
+    <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="map.html">World Map</a><a href="armies.html">Armies</a><a href="rankings.html">Rankings</a><a href="events.html">Events</a><a href="news.html">News</a><a href="rules.html">Rules</a><a href="chat.html">Chat</a><a href="staff.html">Staff</a></nav>
+  </header>
+  <main>
+    <div class="rooms" role="group" aria-label="Rooms"></div>
+    <section class="wire">
+      <div id="messages" aria-live="polite">Opening the wire...</div>
+      <p id="status" role="status"></p>
+      <a id="signIn">Sign in with Discord to talk</a>
+      <form id="sendForm" hidden>
+        <input id="text" maxlength="300" autocomplete="off" aria-label="Your message" placeholder="Type your telegram...">
+        <button type="submit">Wire it</button>
+      </form>
+      <p id="who" hidden><span></span> <button type="button" id="signOut">Sign out</button></p>
+      <p class="muted">Be kind and follow the <a href="rules.html">rules</a>. Never share personal information. Staff can delete messages.</p>
+    </section>
+  </main>
+  <footer>Community-run fan project. Not affiliated with Disney or the original Club Penguin.</footer>
+  <script src="script.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const rooms = ["town-square", "battle-plans", "treaties", "news-talk"];
+    let room = rooms[0], staff = false, shown = "", token = "";
+
+    // Sign-in comes back as chat.html#token=...; keep it and clean the address.
+    try {
+      const fresh = new URLSearchParams(location.hash.slice(1)).get("token");
+      if (fresh) {
+        localStorage.setItem("cpw-chat", fresh);
+        history.replaceState(null, "", location.pathname);
+      }
+      token = fresh || localStorage.getItem("cpw-chat") || "";
+    } catch (e) {
+      token = new URLSearchParams(location.hash.slice(1)).get("token") || "";
+    }
+
+    async function api(path, options = {}) {
+      const headers = { "Content-Type": "application/json" };
+      if (token) headers.Authorization = "Bearer " + token;
+      const response = await fetch(API_BASE + path, { ...options, headers, cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw Object.assign(new Error(data.error || "Could not reach the telegraph."), { status: response.status });
+      return data;
+    }
+
+    function el(tag, text, parent) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      parent.appendChild(node);
+      return node;
+    }
+
+    function signedOut() {
+      token = ""; staff = false; shown = "";
+      try { localStorage.removeItem("cpw-chat"); } catch (e) {}
+      $("sendForm").hidden = $("who").hidden = true;
+      $("signIn").hidden = false;
+    }
+
+    async function load() {
+      const asked = room;
+      try {
+        const { messages } = await api("/api/chat/" + asked);
+        const key = asked + staff + JSON.stringify(messages);
+        if (asked !== room || key === shown) return;
+        shown = key;
+        const box = $("messages");
+        const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+        box.textContent = messages.length ? "" : "No telegrams yet. Be the first!";
+        for (const m of messages) {
+          const card = el("div", "", box);
+          card.className = "telegram";
+          el("strong", m.name, card);
+          el("span", " · " + new Date(m.createdAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), card);
+          el("p", m.content, card);
+          if (staff) el("button", "Delete", card).onclick = async () => {
+            try { await api("/api/chat/message/" + m.id, { method: "DELETE" }); load(); }
+            catch (error) { $("status").textContent = error.message; }
+          };
+        }
+        if (atBottom) box.scrollTop = box.scrollHeight;
+      } catch (error) {
+        if (asked === room && !shown) $("messages").textContent = "The telegraph is warming up. Hang on a moment.";
+      }
+    }
+
+    for (const name of rooms) {
+      const button = el("button", "# " + name, document.querySelector(".rooms"));
+      button.type = "button";
+      button.setAttribute("aria-pressed", name === room);
+      button.onclick = () => {
+        room = name; shown = "";
+        document.querySelectorAll(".rooms button").forEach(b => b.setAttribute("aria-pressed", b === button));
+        $("messages").textContent = "Opening the wire...";
+        load();
+      };
+    }
+
+    $("signIn").href = API_BASE + "/api/auth/discord";
+    $("signOut").onclick = () => { signedOut(); load(); };
+    $("sendForm").onsubmit = async event => {
+      event.preventDefault();
+      const content = $("text").value.trim();
+      if (!content) return;
+      $("status").textContent = "";
+      try {
+        await api("/api/chat/" + room, { method: "POST", body: JSON.stringify({ content }) });
+        $("text").value = "";
+        await load();
+        $("messages").scrollTop = $("messages").scrollHeight;
+      } catch (error) {
+        if (error.status === 401) signedOut();
+        $("status").textContent = error.message;
+      }
+    };
+
+    async function start() {
+      if (token) {
+        try {
+          const me = await api("/api/auth/me");
+          staff = me.staff;
+          $("who").querySelector("span").textContent = "Signed in as " + me.name + ".";
+          $("who").hidden = $("sendForm").hidden = false;
+          $("signIn").hidden = true;
+        } catch (error) {
+          if (error.status === 401) signedOut();
+        }
+      }
+      load();
+      setInterval(() => { if (!document.hidden) load(); }, 4000);
+    }
+    start();
+  </script>
+</body>
+</html>
