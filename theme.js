@@ -92,7 +92,7 @@
 (function () {
   const pages = [
     ["index", "Home", "🏠"], ["map", "World Map", "🗺️"], ["armies", "Armies", "⚔️"],
-    ["rankings", "Rankings", "🏆"], ["events", "Events", "📅"], ["news", "News", "📰"],
+    ["rankings", "Rankings", "🏆"], ["events", "Events", "📅"], ["news", "News", "📰"], ["times", "Penguin Times", "🗞️"],
     ["rules", "Rules", "📜"], ["chat", "Chat", "💬"], ["staff", "Staff", "⭐"],
     ["cpj", "CPJ", "🐧"], ["cpab", "CPAB", "🛡️"]
   ];
