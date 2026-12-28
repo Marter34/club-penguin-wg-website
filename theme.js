@@ -36,7 +36,7 @@
 // Maintenance mode: covers the page while the bot has "!maintenance on".
 (function () {
   const api = "https://cpa-bot-t9fx.onrender.com/api/health";
-  const fallbackInvite = "https://discord.gg/dy26j5aqvA";
+  const fallbackInvite = "https://discord.gg/DdUT2FDCQh";
   const root = document.documentElement;
   let invite = fallbackInvite;
 
@@ -87,3 +87,17 @@
     setInterval(check, 30000);
   });
 })();
+
+// "Join the Discord" button under the menu on every page.
+document.addEventListener("DOMContentLoaded", () => {
+  const header = document.querySelector("header");
+  if (!header) return;
+  const link = document.createElement("a");
+  link.id = "joinDiscord";
+  link.href = "https://discord.gg/DdUT2FDCQh";
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = "Join the Discord";
+  link.style.cssText = "display:table;margin:12px auto;padding:10px 22px;background:#ffd21e;color:#111;font-weight:bold;border:2px solid #111;box-shadow:0 0 0 2px #ffd21e;text-decoration:none";
+  header.appendChild(link);
+});
