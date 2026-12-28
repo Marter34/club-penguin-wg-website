@@ -142,6 +142,14 @@ document.addEventListener("DOMContentLoaded", () => {
       side.appendChild(item);
     });
 
+    const discord = document.createElement("a");
+    discord.href = "https://discord.gg/DdUT2FDCQh";
+    discord.target = "_blank";
+    discord.rel = "noopener";
+    discord.textContent = "Join the Discord";
+    discord.style.cssText = "justify-content:center;margin-top:12px;background:#ffd21e;color:#111;border:2px solid #ffd21e";
+    side.appendChild(discord);
+
     const button = document.createElement("button");
     button.type = "button";
     button.id = "menuButton";
