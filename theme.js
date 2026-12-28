@@ -101,3 +101,60 @@ document.addEventListener("DOMContentLoaded", () => {
   link.style.cssText = "display:table;margin:12px auto;padding:10px 22px;background:#ffd21e;color:#111;font-weight:bold;border:2px solid #111;box-shadow:0 0 0 2px #ffd21e;text-decoration:none";
   header.appendChild(link);
 });
+
+// Sidebar on the right with the page links. To add a page, add a line to "pages".
+(function () {
+  const pages = [
+    ["index", "Home", "🏠"], ["map", "World Map", "🗺️"], ["armies", "Armies", "⚔️"],
+    ["rankings", "Rankings", "🏆"], ["events", "Events", "📅"], ["news", "News", "📰"],
+    ["rules", "Rules", "📜"], ["chat", "Chat", "💬"], ["staff", "Staff", "⭐"],
+    // No page yet: put the file name (without .html) in the first spot when ready.
+    ["", "CPJ", "🐧"], ["", "CPAB", "🛡️"]
+  ];
+
+  const style = document.createElement("style");
+  style.textContent =
+    "header nav{display:none !important}" +
+    "#sidebar{display:block;margin:0;text-align:left;position:fixed;top:0;right:0;bottom:0;width:200px;overflow-y:auto;z-index:2000;box-sizing:border-box;padding:18px 10px;background:#111;border-left:4px solid #ffd21e}" +
+    "#sidebar a,#sidebar span.soon{display:flex;justify-content:flex-start;box-sizing:border-box;width:100%;gap:10px;align-items:center;padding:10px;margin-bottom:4px;color:#ffd21e;font-weight:bold;text-decoration:none;border:2px solid transparent}" +
+    "#sidebar a:hover,#sidebar a:focus-visible{border-color:#ffd21e}" +
+    "#sidebar a[aria-current]{background:#ffd21e;color:#111}" +
+    "#sidebar i{font-style:normal;width:24px;text-align:center}" +
+    "#menuButton{display:none;position:fixed;right:14px;bottom:14px;z-index:2001;padding:12px 18px;font:inherit;font-weight:bold;background:#111;color:#ffd21e;border:3px solid #ffd21e;cursor:pointer}" +
+    "@media (min-width:900px){body{padding-right:200px !important}html[data-maintenance] body{padding-right:0 !important}}" +
+    "@media (max-width:899px){body{padding-bottom:70px !important}#menuButton{display:block}" +
+    "#sidebar{width:220px;visibility:hidden;transform:translateX(100%);transition:transform .2s,visibility .2s;padding-bottom:80px}" +
+    "#sidebar.open{visibility:visible;transform:none}}";
+  document.head.appendChild(style);
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const here = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
+    const side = document.createElement("nav");
+    side.id = "sidebar";
+    side.setAttribute("aria-label", "Pages");
+    pages.forEach(([file, name, symbol]) => {
+      const item = document.createElement(file ? "a" : "span");
+      if (file) item.href = file + ".html"; else { item.className = "soon"; item.title = "Coming soon"; }
+      if (file === here) item.setAttribute("aria-current", "page");
+      const icon = document.createElement("i");
+      icon.textContent = symbol;
+      icon.setAttribute("aria-hidden", "true");
+      item.append(icon, name);
+      side.appendChild(item);
+    });
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "menuButton";
+    const set = open => {
+      side.classList.toggle("open", open);
+      button.textContent = open ? "✕ Close" : "☰ Menu";
+      button.setAttribute("aria-expanded", open);
+    };
+    set(false);
+    button.addEventListener("click", () => set(!side.classList.contains("open")));
+    document.addEventListener("click", e => { if (!side.contains(e.target) && e.target !== button) set(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+    document.body.append(side, button);
+  });
+})();
