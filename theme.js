@@ -108,8 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ["index", "Home", "🏠"], ["map", "World Map", "🗺️"], ["armies", "Armies", "⚔️"],
     ["rankings", "Rankings", "🏆"], ["events", "Events", "📅"], ["news", "News", "📰"],
     ["rules", "Rules", "📜"], ["chat", "Chat", "💬"], ["staff", "Staff", "⭐"],
-    // No page yet: put the file name (without .html) in the first spot when ready.
-    ["", "CPJ", "🐧"], ["", "CPAB", "🛡️"]
+    ["cpj", "CPJ", "🐧"], ["cpab", "CPAB", "🛡️"]
   ];
 
   const style = document.createElement("style");
