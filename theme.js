@@ -70,16 +70,16 @@
     tag = document.createElement("div");
     tag.id = "staffView";
     tag.textContent = "🔧 Maintenance is on: staff view";
-    tag.style.cssText = "position:fixed;left:10px;bottom:14px;z-index:2002;padding:8px 12px;background:#111;color:#ffd21e;border:2px solid #ffd21e;font-weight:bold;font-size:14px";
+    tag.style.cssText = "position:fixed;left:10px;bottom:14px;z-index:2002;padding:8px 12px;background:#111;color:var(--ha,#ffd21f);border:2px solid var(--ha,#ffd21f);font-weight:bold;font-size:14px";
     document.body.appendChild(tag);
   };
 
   const style = document.createElement("style");
   style.textContent =
     "html[data-maintenance] body > :not(#maintenance){display:none !important}" +
-    "#maintenance{max-width:520px;margin:15vh auto;padding:28px 22px;text-align:center;background:#fff;color:#111;border:3px solid #111;box-shadow:8px 8px 0 #ffd21e;width:calc(100% - 40px)}" +
-    "#maintenance #staffSignIn{position:fixed;top:12px;right:12px;margin:0;padding:8px 14px;background:#111;color:#ffd21e;border:2px solid #ffd21e;font-size:14px}" +
-    "#maintenance a{display:inline-block;margin-top:8px;padding:10px 18px;background:#ffd21e;color:#111;font-weight:bold;border:2px solid #111}";
+    "#maintenance{max-width:520px;margin:15vh auto;padding:28px 22px;text-align:center;background:#fff;color:#111;border:3px solid #111;box-shadow:8px 8px 0 var(--ha,#ffd21f);width:calc(100% - 40px)}" +
+    "#maintenance #staffSignIn{position:fixed;top:12px;right:12px;margin:0;padding:8px 14px;background:#111;color:var(--ha,#ffd21f);border:2px solid var(--ha,#ffd21f);font-size:14px}" +
+    "#maintenance a{display:inline-block;margin-top:8px;padding:10px 18px;background:var(--ha,#ffd21f);color:#111;font-weight:bold;border:2px solid #111}";
   document.head.appendChild(style);
 
   const show = on => {
@@ -139,12 +139,12 @@
   const style = document.createElement("style");
   style.textContent =
     "header nav{display:none !important}" +
-    "#sidebar{display:block;margin:0;text-align:left;position:fixed;top:0;right:0;bottom:0;width:200px;overflow-y:auto;z-index:2000;box-sizing:border-box;padding:18px 10px;background:#111;border-left:4px solid #ffd21e}" +
-    "#sidebar a,#sidebar span.soon{display:flex;justify-content:flex-start;box-sizing:border-box;width:100%;gap:10px;align-items:center;padding:10px;margin-bottom:4px;color:#ffd21e;font-weight:bold;text-decoration:none;border:2px solid transparent}" +
-    "#sidebar a:hover,#sidebar a:focus-visible{border-color:#ffd21e}" +
-    "#sidebar a[aria-current]{background:#ffd21e;color:#111}" +
+    "#sidebar{display:block;margin:0;text-align:left;position:fixed;top:0;right:0;bottom:0;width:200px;overflow-y:auto;z-index:2000;box-sizing:border-box;padding:18px 10px;background:#111;border-left:4px solid var(--ha,#ffd21f)}" +
+    "#sidebar a,#sidebar span.soon{display:flex;justify-content:flex-start;box-sizing:border-box;width:100%;gap:10px;align-items:center;padding:10px;margin-bottom:4px;color:var(--ha,#ffd21f);font-weight:bold;text-decoration:none;border:2px solid transparent}" +
+    "#sidebar a:hover,#sidebar a:focus-visible{border-color:var(--ha,#ffd21f)}" +
+    "#sidebar a[aria-current]{background:var(--ha,#ffd21f);color:#111}" +
     "#sidebar i{font-style:normal;width:24px;text-align:center}" +
-    "#menuButton{display:none;position:fixed;right:14px;bottom:14px;z-index:2001;padding:12px 18px;font:inherit;font-weight:bold;background:#111;color:#ffd21e;border:3px solid #ffd21e;cursor:pointer}" +
+    "#menuButton{display:none;position:fixed;right:14px;bottom:14px;z-index:2001;padding:12px 18px;font:inherit;font-weight:bold;background:#111;color:var(--ha,#ffd21f);border:3px solid var(--ha,#ffd21f);cursor:pointer}" +
     "@media (min-width:900px){body{padding-right:200px !important}html[data-maintenance] body{padding-right:0 !important}}" +
     "@media (max-width:899px){body{padding-bottom:70px !important}#menuButton{display:block}" +
     "#sidebar{width:220px;visibility:hidden;transform:translateX(100%);transition:transform .2s,visibility .2s;padding-bottom:80px}" +
@@ -172,7 +172,7 @@
     discord.target = "_blank";
     discord.rel = "noopener";
     discord.textContent = "Join the Discord";
-    discord.style.cssText = "justify-content:center;margin-top:12px;background:#ffd21e;color:#111;border:2px solid #ffd21e";
+    discord.style.cssText = "justify-content:center;margin-top:12px;background:var(--ha,#ffd21f);color:#111;border:2px solid var(--ha,#ffd21f)";
     side.appendChild(discord);
 
     const button = document.createElement("button");
@@ -188,5 +188,55 @@
     document.addEventListener("click", e => { if (!side.contains(e.target) && e.target !== button) set(false); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
     document.body.append(side, button);
+  });
+})();
+
+// Holiday themes: each one lasts the whole month, chosen by the visitor's date.
+// To preview a month, add ?month=10 to the end of a page address.
+(function () {
+  // message, main color, page tint, dots, highlight, decorations, banner stripe
+  const themes = {
+    1: ["Happy New Year!", "#ffd21f", "#fff3b8", "#f2d75c", "#ffe566", ["🎆", "✨"]],
+    2: ["Happy Valentine's Day!", "#ff9ec4", "#ffe3ee", "#ffb3d0", "#ffc4da", ["💖", "💌"]],
+    3: ["Happy St. Patrick's Day!", "#6fdc8c", "#e0f8e4", "#a9e6b6", "#b5efc2", ["☘️", "🍀"]],
+    4: ["Happy Easter!", "#cbb6ff", "#f3edff", "#d8c8ff", "#e2d6ff", ["🥚", "🐰"]],
+    5: ["Memorial Day: Remembering Those Who Served", "#9dc0ff", "#e8f0ff", "#bcd3ff", "#c9dbff", ["⭐", "🇺🇸"]],
+    6: ["Happy Pride Month!", "#ffb3e6", "#fff0fa", "#ffcdef", "#ffd6f2", ["🏳️‍🌈", "🌈"], "#e40303,#ff8c00,#ffed00,#008026,#004dff,#750787"],
+    7: ["Happy 4th of July!", "#a9ccff", "#fff0f0", "#ffb8b8", "#cfe1ff", ["🎆", "🇺🇸"], "#d62828,#ffffff,#1d4ed8"],
+    10: ["Happy Halloween!", "#ff9a2e", "#ffe9d1", "#c9a0e8", "#ffc27d", ["🎃", "🦇"], "#6b21a8,#ff9a2e,#6b21a8"],
+    11: ["Happy Thanksgiving!", "#f0ad62", "#fbead6", "#e6c094", "#f6c990", ["🍂", "🦃"]],
+    12: ["Happy Holidays!", "#a8dcff", "#eaf6ff", "#bfe2fb", "#cdeaff", ["❄️", "⛄"]]
+  };
+  const today = new Date();
+  const asked = Number(new URLSearchParams(location.search).get("month"));
+  let month = asked >= 1 && asked <= 12 ? asked : today.getMonth() + 1;
+  // New Year starts a few days early.
+  if (!asked && month === 12 && today.getDate() >= 27) month = 1;
+  const theme = themes[month];
+  if (!theme) return; // No holiday this month: the normal look.
+
+  const [message, main, tint, dots, light, icons, stripe] = theme;
+  const style = document.createElement("style");
+  style.textContent =
+    ":root{--ha:" + main + ";--ht:" + tint + ";--hd:" + dots + ";--h2:" + light + "}" +
+    (stripe ? ".extra{border-bottom:6px solid transparent;border-image:linear-gradient(90deg," + stripe + ") 1}" : "") +
+    ".holiday-fall{position:fixed;top:-40px;z-index:1500;pointer-events:none;font-size:20px;opacity:.75;animation:holiday-fall linear infinite}" +
+    "@keyframes holiday-fall{to{transform:translateY(110vh) rotate(360deg)}}" +
+    "@media (prefers-reduced-motion:reduce){.holiday-fall{display:none}}";
+  document.head.appendChild(style);
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const banner = document.querySelector(".extra");
+    if (banner) banner.firstChild.textContent = icons[0] + " " + message + " " + icons[0];
+    for (let i = 0; i < 10; i++) {
+      const bit = document.createElement("span");
+      bit.className = "holiday-fall";
+      bit.setAttribute("aria-hidden", "true");
+      bit.textContent = icons[i % icons.length];
+      bit.style.left = i * 10 + 3 + "%";
+      bit.style.animationDuration = 9 + (i % 4) * 3 + "s";
+      bit.style.animationDelay = -i * 1.7 + "s";
+      document.body.appendChild(bit);
+    }
   });
 })();
