@@ -33,97 +33,162 @@
   });
 })();
 
-// Maintenance mode: covers the page while the bot has "!maintenance on".
+// Maintenance mode covers every page while the bot has "!maintenance on".
+// If the API cannot be reached, only the pages that need it are covered.
+// Staff get through both.
 (function () {
-  const api = "https://cpa-bot-t9fx.onrender.com/api/health";
-  const fallbackInvite = "https://discord.gg/DdUT2FDCQh";
+  const base = "https://cpa-bot-t9fx.onrender.com/api";
+  const needsApi = ["armies", "chat", "map", "news", "rankings"];
   const root = document.documentElement;
-  let invite = fallbackInvite;
-  const base = api.replace("/health", "");
   const page = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
+  let invite = "https://discord.gg/DdUT2FDCQh";
   let note = "";
+  let down = false;
+  let fails = 0;
+
+  const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+  const write = (key, value) => {
+    try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch (e) {}
+  };
 
   // Staff sign-in comes back as #staff=token. Keep it and clean the address.
   const fresh = new URLSearchParams(location.hash.slice(1)).get("staff");
-  let token = fresh;
-  try {
-    if (fresh) localStorage.setItem("cpw-chat", fresh);
-    token = fresh || localStorage.getItem("cpw-chat");
-  } catch (e) {}
-  if (fresh) history.replaceState(null, "", location.pathname + location.search);
+  if (fresh) {
+    write("cpw-chat", fresh);
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  const token = () => read("cpw-chat") || fresh;
 
-  // The bot checks the Discord role, so only real staff get through.
-  const isStaffMember = async () => {
-    note = "";
-    if (!token) return false;
-    const reply = await fetch(base + "/auth/me", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
-    if (reply.status === 401) { note = "Your sign-in ran out. Please sign in again."; return false; }
-    const me = await reply.json();
-    if (!me.staff) note = "Signed in as " + me.name + ", but that account is not staff.";
-    return me.staff === true;
+  // Staff the bot has checked are remembered until their sign-in runs out,
+  // so they can still get through when the API is down.
+  let verified = read("cpw-staff");
+  const stillValid = value => {
+    try {
+      const part = value.split(".")[0].replace(/-/g, "+").replace(/_/g, "/");
+      return JSON.parse(atob(part)).exp > Date.now();
+    } catch (e) { return false; }
+  };
+  const isStaff = () => Boolean(token()) && verified === token() && stillValid(verified);
+  const remember = value => { verified = value; write("cpw-staff", value); };
+
+  const get = async path => {
+    const stop = new AbortController();
+    // A sleeping bot can take about a minute to wake up.
+    const timer = setTimeout(() => stop.abort(), 60000);
+    try {
+      const headers = path === "/auth/me" ? { Authorization: "Bearer " + token() } : {};
+      return await fetch(base + path, { headers, cache: "no-store", signal: stop.signal });
+    } finally { clearTimeout(timer); }
   };
 
-  const badge = on => {
-    let tag = document.getElementById("staffView");
-    if (!on) { if (tag) tag.remove(); return; }
-    if (tag) return;
-    tag = document.createElement("div");
-    tag.id = "staffView";
-    tag.textContent = "🔧 Maintenance is on: staff view";
-    tag.style.cssText = "position:fixed;left:10px;bottom:14px;z-index:2002;padding:8px 12px;background:#111;color:var(--ha,#ffd21f);border:2px solid var(--ha,#ffd21f);font-weight:bold;font-size:14px";
-    document.body.appendChild(tag);
+  const checkStaff = async () => {
+    note = "";
+    if (!token()) return remember(null);
+    try {
+      const reply = await get("/auth/me");
+      if (reply.status === 401) {
+        note = "Your sign-in ran out. Please sign in again.";
+        return remember(null);
+      }
+      if (!reply.ok) return;
+      const me = await reply.json();
+      if (!me.staff) note = "Signed in as " + me.name + ", but that account is not staff.";
+      remember(me.staff === true ? token() : null);
+    } catch (e) {
+      console.error("Staff check failed:", e);
+    }
   };
 
   const style = document.createElement("style");
   style.textContent =
     "html[data-maintenance] body > :not(#maintenance){display:none !important}" +
+    // The banner and menu stay, so visitors can still open the other pages.
+    "html[data-apidown] body > :not(#maintenance):not(.extra):not(#sidebar):not(#menuButton){display:none !important}" +
     "#maintenance{max-width:520px;margin:15vh auto;padding:28px 22px;text-align:center;background:#fff;color:#111;border:3px solid #111;box-shadow:8px 8px 0 var(--ha,#ffd21f);width:calc(100% - 40px)}" +
-    "#maintenance #staffSignIn{position:fixed;top:12px;right:12px;margin:0;padding:8px 14px;background:#111;color:var(--ha,#ffd21f);border:2px solid var(--ha,#ffd21f);font-size:14px}" +
+    "#maintenance #staffSignIn{position:fixed;left:12px;top:64px;margin:0;padding:8px 14px;background:#111;color:var(--ha,#ffd21f);border:2px solid var(--ha,#ffd21f);font-size:14px;cursor:pointer}" +
+    "#maintenance[data-mode=maintenance] #staffSignIn{left:auto;right:12px;top:12px}" +
     "#maintenance a{display:inline-block;margin-top:8px;padding:10px 18px;background:var(--ha,#ffd21f);color:#111;font-weight:bold;border:2px solid #111}";
   document.head.appendChild(style);
 
-  const show = on => {
-    root.toggleAttribute("data-maintenance", on);
+  const screens = {
+    maintenance: "<h1>Sorry, this page cannot be found</h1><p>Maintenance mode is currently on.</p><p>If you have any concerns, please join the Discord and dispute them there.</p>",
+    apidown: "<h1>Sorry, the API cannot be reached right now</h1><p>Please check again later.</p>"
+  };
+
+  const badge = text => {
+    let tag = document.getElementById("staffView");
+    if (!text) { if (tag) tag.remove(); return; }
+    if (!tag) {
+      tag = document.createElement("div");
+      tag.id = "staffView";
+      tag.style.cssText = "position:fixed;left:10px;bottom:14px;z-index:2002;padding:8px 12px;background:#111;color:var(--ha,#ffd21f);border:2px solid var(--ha,#ffd21f);font-weight:bold;font-size:14px";
+      document.body.appendChild(tag);
+    }
+    tag.textContent = text;
+  };
+
+  const render = () => {
+    const maintenance = read("cpw-maintenance") === "on";
+    const blocked = down && needsApi.includes(page);
+    const staff = isStaff();
+    const mode = staff ? "" : maintenance ? "maintenance" : blocked ? "apidown" : "";
+    root.toggleAttribute("data-maintenance", mode === "maintenance");
+    root.toggleAttribute("data-apidown", mode === "apidown");
     if (!document.body) return;
+
+    badge(!staff ? "" : maintenance ? "🔧 Maintenance is on: staff view" : blocked ? "⚠️ API is unreachable: staff view" : "");
     let box = document.getElementById("maintenance");
-    if (!on) { if (box) box.remove(); return; }
+    if (box && box.dataset.mode !== mode) { box.remove(); box = null; }
+    if (!mode) return;
     if (!box) {
       box = document.createElement("div");
       box.id = "maintenance";
+      box.dataset.mode = mode;
       box.setAttribute("role", "alert");
-      box.innerHTML = "<h1>Sorry, this page cannot be found</h1><p>Maintenance mode is currently on.</p><p>If you have any concerns, please join the Discord and dispute them there.</p><a id='joinLink'>Join the Discord</a><p id='staffNote'></p><a id='staffSignIn'>🔒 Staff sign in</a>";
+      box.innerHTML = screens[mode] + "<a id='joinLink'>Join the Discord</a><p id='staffNote'></p><a id='staffSignIn' tabindex='0'>🔒 Staff sign in</a>";
       document.body.appendChild(box);
+      // Discord sign-in runs through the API, so it cannot work while that is down.
+      box.querySelector("#staffSignIn").addEventListener("click", event => {
+        if (!down) return;
+        event.preventDefault();
+        note = "Staff sign-in needs the API, so it will not work until it is back. Staff who already signed in on this browser get through automatically.";
+        render();
+      });
     }
     box.querySelector("#joinLink").href = invite;
     box.querySelector("#staffSignIn").href = base + "/auth/discord?staff=" + encodeURIComponent(page);
     box.querySelector("#staffNote").textContent = note;
   };
 
-  // Remember the last answer so the page does not flash while the bot wakes up.
-  let last = false;
-  try { last = localStorage.getItem("cpw-maintenance") === "on"; } catch (e) {}
-  if (last) root.setAttribute("data-maintenance", "");
-
   const check = async () => {
+    let wait = 30000;
     try {
-      const data = await (await fetch(api, { cache: "no-store" })).json();
-      // While the bot is still starting it does not know the setting yet.
-      if (data.database !== "connected") { setTimeout(check, 3000); return; }
-      last = data.maintenance === true;
+      const reply = await get("/health");
+      const data = await reply.json();
+      if (!reply.ok || data.database !== "connected") throw new Error("API not ready");
+      // Coming back from an outage: reload so the page can fetch its content.
+      if (down && needsApi.includes(page) && !isStaff()) return location.reload();
+      down = false;
+      fails = 0;
       if (/^https:\/\/discord\.(gg|com)\//.test(data.invite || "")) invite = data.invite;
-      try { localStorage.setItem("cpw-maintenance", last ? "on" : "off"); } catch (e) {}
-      const staff = last && await isStaffMember();
-      show(last && !staff);
-      badge(staff);
+      write("cpw-maintenance", data.maintenance === true ? "on" : "off");
+      await checkStaff();
     } catch (e) {
-      console.error("Maintenance check failed:", e);
+      console.error("API check failed:", e);
+      fails += 1;
+      // Try a few times first, so one hiccup does not hide the page.
+      if (fails >= 3) down = true;
+      wait = fails < 3 ? 4000 : 15000;
     }
+    render();
+    setTimeout(check, wait);
   };
 
+  // Use the last known answer straight away so the page does not flash.
+  render();
   document.addEventListener("DOMContentLoaded", () => {
-    show(last);
+    render();
     check();
-    setInterval(check, 30000);
   });
 })();
 
