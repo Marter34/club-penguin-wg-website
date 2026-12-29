@@ -29,7 +29,7 @@
     });
     label();
     // Goes in the top banner so it never covers the page.
-    document.querySelector(".extra").appendChild(button);
+    document.querySelector(".extra")?.appendChild(button);
   });
 })();
 
@@ -39,11 +39,46 @@
   const fallbackInvite = "https://discord.gg/DdUT2FDCQh";
   const root = document.documentElement;
   let invite = fallbackInvite;
+  const base = api.replace("/health", "");
+  const page = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
+  let note = "";
+
+  // Staff sign-in comes back as #staff=token. Keep it and clean the address.
+  const fresh = new URLSearchParams(location.hash.slice(1)).get("staff");
+  let token = fresh;
+  try {
+    if (fresh) localStorage.setItem("cpw-chat", fresh);
+    token = fresh || localStorage.getItem("cpw-chat");
+  } catch (e) {}
+  if (fresh) history.replaceState(null, "", location.pathname + location.search);
+
+  // The bot checks the Discord role, so only real staff get through.
+  const isStaffMember = async () => {
+    note = "";
+    if (!token) return false;
+    const reply = await fetch(base + "/auth/me", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
+    if (reply.status === 401) { note = "Your sign-in ran out. Please sign in again."; return false; }
+    const me = await reply.json();
+    if (!me.staff) note = "Signed in as " + me.name + ", but that account is not staff.";
+    return me.staff === true;
+  };
+
+  const badge = on => {
+    let tag = document.getElementById("staffView");
+    if (!on) { if (tag) tag.remove(); return; }
+    if (tag) return;
+    tag = document.createElement("div");
+    tag.id = "staffView";
+    tag.textContent = "🔧 Maintenance is on: staff view";
+    tag.style.cssText = "position:fixed;left:10px;bottom:14px;z-index:2002;padding:8px 12px;background:#111;color:#ffd21e;border:2px solid #ffd21e;font-weight:bold;font-size:14px";
+    document.body.appendChild(tag);
+  };
 
   const style = document.createElement("style");
   style.textContent =
     "html[data-maintenance] body > :not(#maintenance){display:none !important}" +
     "#maintenance{max-width:520px;margin:15vh auto;padding:28px 22px;text-align:center;background:#fff;color:#111;border:3px solid #111;box-shadow:8px 8px 0 #ffd21e;width:calc(100% - 40px)}" +
+    "#maintenance #staffSignIn{position:fixed;top:12px;right:12px;margin:0;padding:8px 14px;background:#111;color:#ffd21e;border:2px solid #ffd21e;font-size:14px}" +
     "#maintenance a{display:inline-block;margin-top:8px;padding:10px 18px;background:#ffd21e;color:#111;font-weight:bold;border:2px solid #111}";
   document.head.appendChild(style);
 
@@ -56,10 +91,12 @@
       box = document.createElement("div");
       box.id = "maintenance";
       box.setAttribute("role", "alert");
-      box.innerHTML = "<h1>Sorry, this page cannot be found</h1><p>Maintenance mode is currently on.</p><p>If you have any concerns, please join the Discord and dispute them there.</p><a>Join the Discord</a>";
+      box.innerHTML = "<h1>Sorry, this page cannot be found</h1><p>Maintenance mode is currently on.</p><p>If you have any concerns, please join the Discord and dispute them there.</p><a id='joinLink'>Join the Discord</a><p id='staffNote'></p><a id='staffSignIn'>🔒 Staff sign in</a>";
       document.body.appendChild(box);
     }
-    box.querySelector("a").href = invite;
+    box.querySelector("#joinLink").href = invite;
+    box.querySelector("#staffSignIn").href = base + "/auth/discord?staff=" + encodeURIComponent(page);
+    box.querySelector("#staffNote").textContent = note;
   };
 
   // Remember the last answer so the page does not flash while the bot wakes up.
@@ -75,7 +112,9 @@
       last = data.maintenance === true;
       if (/^https:\/\/discord\.(gg|com)\//.test(data.invite || "")) invite = data.invite;
       try { localStorage.setItem("cpw-maintenance", last ? "on" : "off"); } catch (e) {}
-      show(last);
+      const staff = last && await isStaffMember();
+      show(last && !staff);
+      badge(staff);
     } catch (e) {
       console.error("Maintenance check failed:", e);
     }
@@ -92,7 +131,7 @@
 (function () {
   const pages = [
     ["index", "Home", "🏠"], ["map", "World Map", "🗺️"], ["armies", "Armies", "⚔️"],
-    ["rankings", "Rankings", "🏆"], ["events", "Events", "📅"], ["news", "News", "📰"], ["times", "Penguin Times", "🗞️"],
+    ["rankings", "Rankings", "🏆"], ["events", "Events", "📅"], ["news", "News", "📰"], ["penguin-times", "Penguin Times", "🗞️"],
     ["rules", "Rules", "📜"], ["chat", "Chat", "💬"], ["staff", "Staff", "⭐"],
     ["cpj", "CPJ", "🐧"], ["cpab", "CPAB", "🛡️"]
   ];
