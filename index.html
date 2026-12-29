@@ -120,7 +120,7 @@
       const title = add(add(parent, heading), "a", item.title || "Untitled");
       title.href = link;
       const date = new Date(item.createdAt);
-      add(parent, "p", "By " + (item.author || "CP Wargrounds Staff") +
+      add(parent, "p", "By " + (item.author || "Club Penguin Wargrounds Staff") +
         (isNaN(date) ? "" : " · " + date.toLocaleDateString()), "byline");
       if (/^https:\/\//i.test(item.thumbnail || "")) {
         const img = add(parent, "img");

@@ -1,4 +1,4 @@
-// CP Wargrounds: connects the website to the bot API.
+// Club Penguin Wargrounds: connects the website to the bot API.
 // Paste your Render link between the quotes, for example "https://your-bot.onrender.com"
 const API_LINK = "https://cpa-bot-t9fx.onrender.com";
 

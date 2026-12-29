@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="The latest Club Penguin Wargrounds news: war updates, treaties, announcements, and community headlines.">
-  <title>CP Wargrounds | News</title>
+  <title>Club Penguin Wargrounds | News</title>
   <style>
     * { box-sizing: border-box; }
 
@@ -215,7 +215,7 @@
 <body>
   <div class="extra">Extra! Extra! Read all about the Wargrounds</div>
   <header>
-    <h1>CP Wargrounds Newsroom</h1>
+    <h1>Club Penguin Wargrounds Newsroom</h1>
     <p class="motto">Home of The New Penguin Times</p>
     <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="map.html">World Map</a><a href="armies.html">Armies</a><a href="rankings.html">Rankings</a><a href="events.html">Events</a><a href="news.html">News</a><a href="rules.html">Rules</a><a href="chat.html">Chat</a><a href="staff.html">Staff</a></nav>
   </header>
@@ -247,8 +247,8 @@
     // Sample articles shown only until the bot API responds (or if it is down).
     const sampleArticles = [
       {
-        title: "Welcome to the CP Wargrounds Newsroom",
-        author: "CP Wargrounds Staff",
+        title: "Welcome to the Club Penguin Wargrounds Newsroom",
+        author: "Club Penguin Wargrounds Staff",
         date: "Example article",
         category: "Announcement",
         body: "Welcome to the official newsroom. Check here for community announcements, verified battle reports, and important updates.",
@@ -257,7 +257,7 @@
       },
       {
         title: "World Map Updates",
-        author: "CP Wargrounds Staff",
+        author: "Club Penguin Wargrounds Staff",
         date: "Example article",
         category: "World Map",
         body: "The world map lists the servers used by our community. Official ownership updates will be displayed once the website is connected to the bot.",
@@ -342,7 +342,7 @@
       const thumb = pick(item, ["thumbnail", "thumbnail_url", "thumbnailUrl", "image", "image_url", "imageUrl", "thumb"], "");
       return {
         title: String(pick(item, ["title", "headline", "name", "subject"], "Untitled")),
-        author: String(pick(item, ["author", "by", "posted_by", "postedBy", "username", "user"], "CP Wargrounds Staff")),
+        author: String(pick(item, ["author", "by", "posted_by", "postedBy", "username", "user"], "Club Penguin Wargrounds Staff")),
         category: String(pick(item, ["category", "type", "tag", "label"], "News")),
         body: String(pick(item, ["body", "content", "text", "description", "message", "summary"], "")),
         thumbnail: thumb ? safeUrl(thumb) : "",
