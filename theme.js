@@ -207,6 +207,8 @@
     11: ["Happy Thanksgiving!", "#f0ad62", "#fbead6", "#e6c094", "#f6c990", ["🍂", "🦃"]],
     12: ["Happy Holidays!", "#a8dcff", "#eaf6ff", "#bfe2fb", "#cdeaff", ["❄️", "⛄"]]
   };
+  // Tab icon for each month. Months not listed keep the normal gold and black shield.
+  const logos = { 2: "valentine", 3: "stpatrick", 4: "easter", 5: "stars", 6: "pride", 7: "stars", 10: "halloween", 11: "thanksgiving" };
   const today = new Date();
   const asked = Number(new URLSearchParams(location.search).get("month"));
   let month = asked >= 1 && asked <= 12 ? asked : today.getMonth() + 1;
@@ -228,6 +230,10 @@
   document.addEventListener("DOMContentLoaded", () => {
     const banner = document.querySelector(".extra");
     if (banner) banner.firstChild.textContent = icons[0] + " " + message + " " + icons[0];
+    if (logos[month]) {
+      document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')
+        .forEach(link => { link.href = "icon-" + logos[month] + ".png"; });
+    }
     for (let i = 0; i < 10; i++) {
       const bit = document.createElement("span");
       bit.className = "holiday-fall";
