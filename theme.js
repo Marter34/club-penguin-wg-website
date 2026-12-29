@@ -199,7 +199,7 @@
     1: ["Happy New Year!", "#ffd21f", "#fff3b8", "#f2d75c", "#ffe566", ["🎆", "✨"]],
     2: ["Happy Valentine's Day!", "#ff9ec4", "#ffe3ee", "#ffb3d0", "#ffc4da", ["💖", "💌"]],
     3: ["Happy St. Patrick's Day!", "#6fdc8c", "#e0f8e4", "#a9e6b6", "#b5efc2", ["☘️", "🍀"]],
-    4: ["Happy Easter!", "#cbb6ff", "#f3edff", "#d8c8ff", "#e2d6ff", ["🥚", "🐰"]],
+    4: ["Happy Easter!", "#ffd3da", "#fffaf2", "#ffc4ce", "#ffe4e8", ["🥚", "🐰"]],
     5: ["Memorial Day: Remembering Those Who Served", "#9dc0ff", "#e8f0ff", "#bcd3ff", "#c9dbff", ["⭐", "🇺🇸"]],
     6: ["Happy Pride Month!", "#ffb3e6", "#fff0fa", "#ffcdef", "#ffd6f2", ["🏳️‍🌈", "🌈"], "#e40303,#ff8c00,#ffed00,#008026,#004dff,#750787"],
     7: ["Happy 4th of July!", "#a9ccff", "#fff0f0", "#ffb8b8", "#cfe1ff", ["🎆", "🇺🇸"], "#d62828,#ffffff,#1d4ed8"],
