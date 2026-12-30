@@ -85,10 +85,6 @@
         Find scheduled battles, invasions, tournaments, and community
         activities here.
       </p>
-      <p class="muted">
-        The entries below are examples. Official events will be connected
-        to the Club Penguin Wargrounds Discord bot later.
-      </p>
     </section>
 
     <section id="events"></section>
@@ -96,69 +92,53 @@
 
   <footer>Club Penguin Wargrounds · Events Calendar <br><a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a></footer>
 
-  <script>
-    // Demonstration entries only. These are not official scheduled events.
-    const events = [
-      {
-        title: "Community Battle",
-        type: "Battle",
-        date: "To be announced",
-        time: "To be announced",
-        location: "Club Penguin Wargrounds",
-        details: "Example event — official details pending."
-      },
-      {
-        title: "Map Invasion",
-        type: "Invasion",
-        date: "To be announced",
-        time: "To be announced",
-        location: "World Map",
-        details: "Example event — check official announcements."
-      },
-      {
-        title: "Army Tournament",
-        type: "Tournament",
-        date: "To be announced",
-        time: "To be announced",
-        location: "To be announced",
-        details: "Example event — official details pending."
-      }
-    ];
-
-    const container = document.getElementById("events");
-
-    if (events.length === 0) {
-      container.textContent = "There are no upcoming events listed.";
-    } else {
-      events.forEach(event => {
-        const card = document.createElement("article");
-        card.className = "event";
-
-        const title = document.createElement("h3");
-        title.textContent = event.title;
-
-        const tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = event.type;
-
-        const date = document.createElement("p");
-        date.textContent = "Date: " + event.date;
-
-        const time = document.createElement("p");
-        time.textContent = "Time: " + event.time;
-
-        const location = document.createElement("p");
-        location.textContent = "Location: " + event.location;
-
-        const details = document.createElement("p");
-        details.className = "muted";
-        details.textContent = event.details;
-
-        card.append(title, tag, date, time, location, details);
-        container.appendChild(card);
-      });
-    }
-  </script>
 <script src="script.js"></script>
+  <script>
+    // Events added in Discord with !add event.
+    const container = document.getElementById("events");
+    container.textContent = "Loading events...";
+    let loaded = false;
+
+    function line(text, className) {
+      const p = document.createElement("p");
+      p.textContent = text;
+      if (className) p.className = className;
+      return p;
+    }
+
+    async function loadEvents() {
+      try {
+        const reply = await fetch(API_BASE + "/api/events", { cache: "no-store" });
+        const data = await reply.json();
+        if (!reply.ok || !data.success) throw new Error("API returned " + reply.status);
+
+        container.textContent = data.events.length ? "" : "There are no upcoming events listed.";
+
+        data.events.forEach(event => {
+          const card = document.createElement("article");
+          card.className = "event";
+
+          const title = document.createElement("h3");
+          title.textContent = event.name;
+
+          card.append(
+            title,
+            line("Date: " + event.date),
+            line("Time: " + event.time),
+            line("Location: " + event.location),
+            line(event.description, "muted")
+          );
+          container.appendChild(card);
+        });
+        loaded = true;
+      } catch (error) {
+        console.error("Events API error:", error);
+        if (!loaded) container.textContent = "Events could not be loaded. Please try again shortly.";
+      }
+    }
+
+    loadEvents();
+    setInterval(loadEvents, 60000);
+  </script>
 </body>
 </html>
