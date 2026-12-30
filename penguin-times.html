@@ -16,6 +16,8 @@
   <link rel="apple-touch-icon" href="favicon.png?v=2">
   <style>
     .issue { text-align: center; }
+    .issue img { display: block; max-width: 100%; height: auto; margin: 0 auto 16px; }
+    .written { text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
     .issue a { display: inline-block; padding: 10px 20px; background: var(--ha,#ffd21f); color: #111 !important; border: 2px solid #111; font-weight: bold; }
   </style>
 </head>
@@ -27,12 +29,55 @@
     <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="map.html">World Map</a><a href="armies.html">Armies</a><a href="rankings.html">Rankings</a><a href="events.html">Events</a><a href="news.html">News</a><a href="penguin-times.html">Penguin Times</a><a href="rules.html">Rules</a><a href="chat.html">Chat</a><a href="staff.html">Staff</a></nav>
   </header>
   <main>
-    <section class="rule-section issue">
+    <section id="issues" aria-live="polite"></section>
+    <section id="comingSoon" class="rule-section issue">
       <h2>🗞️ The first issue of The New Penguin Times will be released on January 7</h2>
       <p>For now, you can read the news on the News page.</p>
       <p><a href="news.html">Read the news</a></p>
     </section>
   </main>
   <footer>Community-run fan project. Not affiliated with Disney or the original Club Penguin. <br><a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a></footer>
+  <script src="script.js"></script>
+  <script>
+    // Shows the issues posted with !penguintimes. The notice stays until there is one.
+    async function loadIssues() {
+      try {
+        const reply = await fetch(API_BASE + "/api/penguin-times", { cache: "no-store" });
+        const data = await reply.json();
+        if (!reply.ok || !data.success) throw new Error("API returned " + reply.status);
+
+        const list = document.getElementById("issues");
+        list.textContent = "";
+
+        data.issues.forEach(issue => {
+          const card = document.createElement("article");
+          card.className = "rule-section issue";
+
+          const title = document.createElement("h2");
+          title.textContent = issue.title;
+
+          const by = document.createElement("p");
+          by.textContent = "By " + issue.author + " · " + new Date(issue.createdAt).toLocaleDateString();
+
+          const image = document.createElement("img");
+          image.src = API_BASE + "/api/penguin-times/" + encodeURIComponent(issue.id) + "/image";
+          image.alt = "Page image for " + issue.title;
+          image.loading = "lazy";
+
+          const written = document.createElement("div");
+          written.className = "written";
+          written.textContent = issue.content;
+
+          card.append(title, by, image, written);
+          list.appendChild(card);
+        });
+
+        document.getElementById("comingSoon").hidden = data.issues.length > 0;
+      } catch (error) {
+        console.error("Penguin Times error:", error);
+      }
+    }
+    loadIssues();
+  </script>
 </body>
 </html>
