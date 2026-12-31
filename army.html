@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Army Profile | Club Penguin Wargrounds</title>
+  <style>
+    * { box-sizing: border-box; }
+    main { max-width: 900px; margin: auto; padding: 0 16px; }
+    section { padding: 16px 22px; margin-bottom: 22px; }
+    .banner { text-align: center; border-top: 8px solid var(--army-color, #ffd21f); }
+    .banner img { max-width: 100%; }
+    #symbol { width: 110px; height: 110px; object-fit: contain; }
+    #flag { display: block; max-height: 220px; margin: 12px auto; }
+    [hidden] { display: none !important; }
+  </style>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="dark.css">
+  <script src="theme.js"></script>
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
+</head>
+<body>
+  <div class="extra">Extra! Extra! Read all about the Wargrounds</div>
+  <header>
+    <h1>Army Profile</h1>
+    <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="map.html">World Map</a><a href="armies.html">Armies</a><a href="rankings.html">Rankings</a><a href="events.html">Events</a><a href="news.html">News</a><a href="chat.html">Chat</a><a href="staff.html">Staff</a></nav>
+  </header>
+  <main>
+    <p id="status">Loading army...</p>
+    <section class="rule-section banner" id="banner" hidden>
+      <img id="symbol" alt="Army symbol" hidden>
+      <h2 id="name"></h2>
+      <img id="flag" alt="Army flag" hidden>
+      <p id="summary"></p>
+    </section>
+    <div id="details"></div>
+  </main>
+  <footer>Community-run fan project. Not affiliated with Disney or the original Club Penguin. <br><a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a></footer>
+
+  <script src="script.js"></script>
+  <script>
+    function add(parent, tag, text) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      parent.appendChild(node);
+      return node;
+    }
+
+    function block(title, items, empty) {
+      const section = add(document.getElementById("details"), "section", "");
+      section.className = "rule-section";
+      add(section, "h3", title);
+      if (!items.length) return add(section, "p", empty);
+      const list = add(section, "ul", "");
+      items.forEach(item => add(list, "li", item));
+    }
+
+    async function loadProfile() {
+      const status = document.getElementById("status");
+      const name = new URLSearchParams(location.search).get("name") || "";
+
+      try {
+        const reply = await fetch(API_BASE + "/api/army-profile?name=" + encodeURIComponent(name), { cache: "no-store" });
+        if (reply.status === 404) { status.textContent = "Army not found."; return; }
+        const data = await reply.json();
+        if (!reply.ok || !data.success) throw new Error("API returned " + reply.status);
+        const army = data.army;
+
+        const banner = document.getElementById("banner");
+        banner.style.setProperty("--army-color", army.color);
+        banner.hidden = false;
+        document.getElementById("name").textContent = army.name;
+        document.title = army.name + " | Club Penguin Wargrounds";
+
+        ["symbol", "flag"].forEach(kind => {
+          if (!army[kind]) return;
+          const image = document.getElementById(kind);
+          image.src = API_BASE + army[kind];
+          image.hidden = false;
+        });
+
+        document.getElementById("summary").textContent =
+          army.land.length + " pieces of land · " + army.points + " points · 👑 Capital: " + (army.capital || "Not set");
+
+        block("🗺️ Land", army.land, "No land yet.");
+        block("⚔️ Active wars", army.wars.map(other => "At war with " + other), "Not at war.");
+        block("🤝 Treaties", army.treaties.map(other => "Treaty with " + other), "No treaties.");
+        block("📅 Upcoming invasions", army.invasions.map(item => item.attacker + " invades " + item.target + " · " + item.when), "None scheduled.");
+        block("🎯 Tournaments", army.tournaments, "Not in a tournament right now.");
+        block("🏆 Trophies", army.trophies, "No trophies yet.");
+        status.textContent = "";
+      } catch (error) {
+        console.error("Army profile error:", error);
+        status.textContent = "Couldn't load this army. Please try again shortly.";
+      }
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

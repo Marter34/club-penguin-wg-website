@@ -194,6 +194,11 @@
           "p", "detail", "👑 Capital: " + (army.capital || "Not set")
         ));
 
+        const profile = element("a", "", "View Profile");
+        profile.href = "army.html?name=" + encodeURIComponent(army.name);
+        profile.style.display = "block";
+        card.append(profile);
+
         if (/^https?:\/\//i.test(army.link)) {
           try {
             const url = new URL(army.link);
@@ -234,7 +239,7 @@
         armies = data.armies.map(item => ({
           name: String(item.name || "Unnamed army"),
           points: Number(item.points) || 0,
-          hex: String(item.hex || "#ffdb4a"),
+          hex: String(item.color || "#ffdb4a"),
           link: String(item.link || ""),
           leaders: String(item.leaders || ""),
           land: Array.isArray(item.land) ? item.land.map(String) : [],
