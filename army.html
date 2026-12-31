@@ -80,7 +80,7 @@
         });
 
         document.getElementById("summary").textContent =
-          army.land.length + " pieces of land · " + army.points + " points · 👑 Capital: " + (army.capital || "Not set");
+          army.land.length + " pieces of land · " + army.points + " points · " + (army.capitalPoints || 0) + " capital points · 👑 Capital: " + (army.capital || "Not set");
 
         block("🗺️ Land", army.land, "No land yet.");
         block("⚔️ Active wars", army.wars.map(other => "At war with " + other), "Not at war.");
