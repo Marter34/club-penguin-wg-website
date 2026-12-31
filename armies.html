@@ -190,6 +190,10 @@
           "Owned land: " + (army.land.length ? army.land.join(", ") : "None")
         ));
 
+        card.append(element(
+          "p", "detail", "👑 Capital: " + (army.capital || "Not set")
+        ));
+
         if (/^https?:\/\//i.test(army.link)) {
           try {
             const url = new URL(army.link);
@@ -233,7 +237,8 @@
           hex: String(item.hex || "#ffdb4a"),
           link: String(item.link || ""),
           leaders: String(item.leaders || ""),
-          land: Array.isArray(item.land) ? item.land.map(String) : []
+          land: Array.isArray(item.land) ? item.land.map(String) : [],
+          capital: String(item.capital || "")
         }));
 
         renderArmies();

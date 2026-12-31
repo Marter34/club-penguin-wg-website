@@ -877,6 +877,11 @@ const API_URL =
     const $ = id => document.getElementById(id);
 
     let states = [];
+    let capitals = {};
+
+    function isCapital(land) {
+      return capitals[land.owner] === land.name;
+    }
     // null means the bot has not supplied this information.
     let wars = null;
     let treaties = null;
@@ -1163,7 +1168,7 @@ const API_URL =
 
           const landName = document.createElement("span");
           landName.className = "land-name";
-          landName.textContent = land.name;
+          landName.textContent = (isCapital(land) ? "👑 " : "") + land.name;
 
           const owner = document.createElement("span");
           owner.className = "land-owner";
@@ -1250,7 +1255,7 @@ const API_URL =
       $("detailContent").hidden = false;
       $("detailIntro").hidden = true;
 
-      $("detailLand").textContent = land.name;
+      $("detailLand").textContent = land.name + (isCapital(land) ? " 👑 Capital" : "");
       $("detailState").textContent = land.stateName;
       $("detailOwner").textContent = land.owner;
 
@@ -1509,6 +1514,8 @@ const API_URL =
             data.error || "The API reported a failure."
           );
         }
+
+        capitals = data.capitals || {};
 
         const normalized = validateStates(
           normalizeStates(data)
