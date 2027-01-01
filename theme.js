@@ -197,7 +197,7 @@
   const pages = [
     ["index", "Home", "🏠"], ["map", "World Map", "🗺️"], ["armies", "Armies", "⚔️"],
     ["rankings", "Rankings", "🏆"], ["events", "Events", "📅"], ["news", "News", "📰"], ["penguin-times", "Penguin Times", "🗞️"],
-    ["rules", "Rules", "📜"], ["chat", "Chat", "💬"], ["staff", "Staff", "⭐"],
+    ["hall-of-fame", "Hall of Fame", "🏛️"], ["rules", "Rules", "📜"], ["chat", "Chat", "💬"], ["staff", "Staff", "⭐"],
     ["cpj", "CPJ", "🐧"], ["cpab", "CPAB", "🛡️"]
   ];
 
