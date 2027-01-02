@@ -311,3 +311,42 @@
     }
   });
 })();
+
+// Lockdown screen (!end in Discord). It stays until the Cloudflare variable
+// UNLOCK_ID matches the lock code and the bot has been unlocked.
+(function () {
+  const check = async () => {
+    try {
+      const lock = await (await fetch("https://cpa-bot-t9fx.onrender.com/api/lock", { cache: "no-store" })).json();
+      if (!lock.success) return;
+
+      let locked = lock.active;
+      if (!locked && lock.lockId) {
+        const reply = await fetch("/unlock", { cache: "no-store" });
+        const data = await reply.json().catch(() => ({}));
+        locked = data.id !== lock.lockId;
+      }
+
+      let screen = document.getElementById("lockdown");
+      if (!locked) return screen && screen.remove();
+      if (screen) return;
+
+      screen = document.createElement("div");
+      screen.id = "lockdown";
+      screen.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;background:#111;color:#ffd21f";
+      const title = document.createElement("h1");
+      title.textContent = "🔒 This site has been locked down";
+      const code = document.createElement("p");
+      code.textContent = "Lock code: " + lock.lockId;
+      screen.append(title, code);
+      document.body.appendChild(screen);
+    } catch (error) {
+      console.error("Lock check failed:", error);
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    check();
+    setInterval(check, 30000);
+  });
+})();
